@@ -34,10 +34,7 @@ const MAIL = {
   user: env('SMTP_USER', ''), pass: env('SMTP_PASS', ''), from: env('MAIL_FROM', 'Wir stehen zusammen <kontakt@wirstehenzusammen.org>'),
 };
 
-const TVOED = ['Krankenhaus (TVöD-K)', 'Pflege- und Betreuungseinrichtung (TVöD-B)', 'Kita / Sozial- und Erziehungsdienst (TVöD SuE)',
-  'Kommunalverwaltung (TVöD-V)', 'Entsorgung / Stadtreinigung (TVöD-E)', 'Sparkasse (TVöD-S)', 'Flughafen (TVöD-F)',
-  'Bundesverwaltung (TVöD Bund)', 'Ausbildung im öffentlichen Dienst (TVAöD)', 'Anderer Tarifvertrag (z. B. TV-L, TV-N, TV-V)',
-  'Nicht im öffentlichen Dienst / weiß nicht'];
+const ROLLEN = ['Unterstützer*in', 'Im öffentlichen Dienst beschäftigt', 'Studi'];
 
 // Städte kommen aus dem Build (nur echte Städte, siehe _quellen/build.py → ECHT)
 const CITIES = JSON.parse(fs.readFileSync(path.join(__dirname, 'staedte.json'), 'utf8'));
@@ -73,7 +70,7 @@ async function openDb() {
   db.run(`CREATE TABLE IF NOT EXISTS versprechen (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     stadt TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL,
-    tvoed TEXT NOT NULL, betrieb TEXT NOT NULL DEFAULT '',
+    rolle TEXT NOT NULL, betrieb TEXT NOT NULL DEFAULT '',
     token TEXT NOT NULL UNIQUE,
     erstellt TEXT NOT NULL, bestaetigt TEXT
   )`);
@@ -180,11 +177,12 @@ async function handle(req, res) {
     let b; try { b = await readJson(req); } catch { return send(res, 400, { fehler: 'Ungültige Anfrage.' }); }
     if (clean(b.website, 200)) return send(res, 200, { status: 'gesendet' });   // Honigtopf: Bots bekommen „ok“, gespeichert wird nichts
     const v = { stadt: clean(b.stadt, 40), name: clean(b.name, 80), email: clean(b.email, 160).toLowerCase(),
-      tvoed: clean(b.tvoed, 80), betrieb: clean(b.betrieb, 120) };
+      rolle: clean(b.rolle, 80), betrieb: clean(b.betrieb, 120) };
     if (!CITY[v.stadt]) return send(res, 400, { fehler: 'Diese Stadt gibt es bei uns noch nicht.' });
     if (!v.name) return send(res, 400, { fehler: 'Bitte gib deinen Namen ein.', feld: 'name' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) return send(res, 400, { fehler: 'Bitte gib eine gültige E-Mail-Adresse ein.', feld: 'mail' });
-    if (!TVOED.includes(v.tvoed)) return send(res, 400, { fehler: 'Bitte wähl aus, wo du angestellt bist.', feld: 'tvoed' });
+    if (!ROLLEN.includes(v.rolle)) return send(res, 400, { fehler: 'Bitte wähl aus, ob du Unterstützer*in, im öffentlichen Dienst beschäftigt oder Studi bist.', feld: 'rolle' });
+    if (v.rolle !== ROLLEN[1]) v.betrieb = '';
     if (b.einwilligung !== true) return send(res, 400, { fehler: 'Bitte bestätige die Einwilligung.', feld: 'ok' });
 
     const vorhanden = one('SELECT * FROM versprechen WHERE email = ?', [v.email]);
@@ -196,10 +194,10 @@ async function handle(req, res) {
     }
     v.token = crypto.randomBytes(24).toString('hex');
     const jetzt = new Date().toISOString();
-    if (vorhanden) run('UPDATE versprechen SET stadt=?, name=?, tvoed=?, betrieb=?, token=?, erstellt=? WHERE id=?',
-      [v.stadt, v.name, v.tvoed, v.betrieb, v.token, jetzt, vorhanden.id]);
-    else run('INSERT INTO versprechen (stadt,name,email,tvoed,betrieb,token,erstellt) VALUES (?,?,?,?,?,?,?)',
-      [v.stadt, v.name, v.email, v.tvoed, v.betrieb, v.token, jetzt]);
+    if (vorhanden) run('UPDATE versprechen SET stadt=?, name=?, rolle=?, betrieb=?, token=?, erstellt=? WHERE id=?',
+      [v.stadt, v.name, v.rolle, v.betrieb, v.token, jetzt, vorhanden.id]);
+    else run('INSERT INTO versprechen (stadt,name,email,rolle,betrieb,token,erstellt) VALUES (?,?,?,?,?,?,?)',
+      [v.stadt, v.name, v.email, v.rolle, v.betrieb, v.token, jetzt]);
     try { await sendConfirm(v); } catch (e) {
       console.error('Mail fehlgeschlagen:', e.message);
       return send(res, 502, { fehler: 'Die Bestätigungsmail konnte nicht verschickt werden. Bitte versuch es später nochmal.' });
@@ -227,9 +225,9 @@ async function handle(req, res) {
     const ok = ADMIN_KEY.length >= 24 && auth.length === ('Bearer ' + ADMIN_KEY).length &&
       crypto.timingSafeEqual(Buffer.from(auth), Buffer.from('Bearer ' + ADMIN_KEY));
     if (!ok) return send(res, 401, { fehler: 'Nicht berechtigt.' });
-    const rows = all('SELECT stadt, name, email, tvoed, betrieb, bestaetigt FROM versprechen WHERE bestaetigt IS NOT NULL ORDER BY stadt, bestaetigt');
-    const body = '﻿' + ['stadt;name;email;tvoed;betrieb;bestaetigt'].concat(
-      rows.map(r => [CITY[r.stadt] || r.stadt, r.name, r.email, r.tvoed, r.betrieb, r.bestaetigt].map(csv).join(';'))).join('\r\n');
+    const rows = all('SELECT stadt, name, email, rolle, betrieb, bestaetigt FROM versprechen WHERE bestaetigt IS NOT NULL ORDER BY stadt, bestaetigt');
+    const body = '﻿' + ['stadt;name;email;rolle;betrieb;bestaetigt'].concat(
+      rows.map(r => [CITY[r.stadt] || r.stadt, r.name, r.email, r.rolle, r.betrieb, r.bestaetigt].map(csv).join(';'))).join('\r\n');
     return send(res, 200, body, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="versprechen.csv"' });
   }
 

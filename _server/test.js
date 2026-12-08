@@ -16,7 +16,7 @@ function start() {
   return new Promise(r => { const t = setInterval(() => { if (log.includes('läuft')) { clearInterval(t); r(p); } }, 50); });
 }
 const post = (b, ip = '1.1.1.1') => fetch(BASE + 'versprechen', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip }, body: JSON.stringify(b) });
-const ok = { stadt: 'dresden', name: 'Alex Schmidt', email: 'Alex@Example.org', tvoed: 'Krankenhaus (TVöD-K)', betrieb: 'Uniklinik', einwilligung: true };
+const ok = { stadt: 'dresden', name: 'Alex Schmidt', email: 'Alex@Example.org', rolle: 'Im öffentlichen Dienst beschäftigt', betrieb: 'Uniklinik', einwilligung: true };
 const tokenFor = mail => { const m = [...log.matchAll(/an (\S+)\n[\s\S]*?bestaetigen\?t=([0-9a-f]{48})/g)].filter(x => x[1] === mail).pop(); return m && m[2]; };
 
 (async () => {
@@ -25,7 +25,7 @@ const tokenFor = mail => { const m = [...log.matchAll(/an (\S+)\n[\s\S]*?bestaet
   try {
     await t('Zahlen am Anfang 0', async () => { const z = await (await fetch(BASE + 'zahlen')).json(); assert.equal(z.gesamt, 0); assert.equal(z.staedte.dresden, 0); });
     await t('Pflichtfelder werden geprüft', async () => {
-      for (const [k, v, feld] of [['name', '', 'name'], ['email', 'kein-mail', 'mail'], ['tvoed', 'Quatsch', 'tvoed'], ['einwilligung', false, 'ok']]) {
+      for (const [k, v, feld] of [['name', '', 'name'], ['email', 'kein-mail', 'mail'], ['rolle', 'Quatsch', 'rolle'], ['einwilligung', false, 'ok']]) {
         const r = await post(Object.assign({}, ok, { [k]: v }), '9.9.9.' + k.length); assert.equal(r.status, 400); assert.equal((await r.json()).feld, feld);
       }
     });
