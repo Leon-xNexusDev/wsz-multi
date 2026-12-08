@@ -264,7 +264,8 @@ def p_worum(base=''):
 <section class="situation" aria-labelledby="es-reicht">
   <div class="wrap stack">
     <div class="box">
-      <p>Mit der Agenda 2030 soll der Sozialstaat überall gekürzt werden: Krankenversicherung, Gesundheitsversorgung, Kinder- und Jugendhilfe, Rente, Arbeitsrecht. Kein Bereich bleibt verschont.</p>
+      <p>Wir begegnen dem Staat jeden Tag, und zwar als Menschen: Sie fahren Bus und Bahn, machen Kinder in Kita und Schule fit fürs Leben, pflegen uns im Krankenhaus, holen den Müll ab, sorgen für sauberes Wasser und stellen Pässe aus. Genau an ihnen wird gespart, dabei sind schon jetzt zigtausend Stellen unbesetzt. Das merken wir an allen Ecken und Enden.</p>
+      <p>Mit der Agenda 2030 soll außerdem der ganze Sozialstaat gekürzt werden: Krankenversicherung, Kinder- und Jugendhilfe, Rente, Arbeitsrecht.</p>
       <p>Wer den Sozialstaat abbaut, schafft Unsicherheit. Auf diesem Boden wächst die AfD, und ihre Antwort auf den Sozialabbau ist Spaltung.</p>
     </div>
     <h2 class="head" id="es-reicht">ES REICHT!</h2>
