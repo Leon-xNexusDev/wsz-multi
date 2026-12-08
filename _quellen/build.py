@@ -200,7 +200,7 @@ def p_index(base=''):
   </div>
   <div class="wrap below on-dark">
     <div class="logo"><img src="{base}img/logo.webp" alt="Logo Wir stehen zusammen" width="220" height="220" fetchpriority="high"></div>
-    <div><p class="lead">Die Angriffe auf den Sozialstaat spitzen sich zu. Wir bringen Aktivist*innen und Kolleg*innen bundesweit zusammen und verbinden Streiks mit Protest.</p></div>
+    <div><p class="lead">Mit der Agenda 2030 will die Bundesregierung den Sozialstaat zusammenkürzen. Wir bringen Beschäftigte und Aktive in vielen Städten zusammen und verbinden die Streiks im öffentlichen Dienst mit Protest auf der Straße.</p></div>
   </div>
 </section>
 
@@ -245,7 +245,7 @@ def p_index(base=''):
   <div class="wrap">
     <div class="sec-head"><h2>Mehr zur Kampagne</h2></div>
     <div class="guide">
-      <a href="{base}worum-es-geht.html"><h3>Worum es geht</h3><p>Milliarden sollen gekürzt werden. Warum Protest allein nicht reicht und was unser Plan ist.</p></a>
+      <a href="{base}worum-es-geht.html"><h3>Worum es geht</h3><p>Agenda 2030 und die Tarifrunde 2027: warum Protest allein nicht reicht und was unser Plan ist.</p></a>
       <a href="{base}mitmachen.html"><h3>Mitmachen</h3><p>Komm zum ersten Treffen oder gründe eine Gruppe in deiner Stadt.</p></a>
       <a href="{base}material.html"><h3>Material</h3><p>Flyer, Logo und Sharepics zum Ausdrucken und Teilen.</p></a>
     </div>
@@ -264,13 +264,13 @@ def p_worum(base=''):
 <section class="situation" aria-labelledby="es-reicht">
   <div class="wrap stack">
     <div class="box">
-      <p>Milliarden sollen gekürzt werden. Gleichzeitig sollen wir länger arbeiten und noch mehr Kosten selbst tragen.</p>
-      <p>Wer den Sozialstaat abbaut, schafft Unsicherheit und stärkt den Nährboden für die Hetze von Faschist*innen. Die Antwort der AfD auf den Sozialabbau ist Spaltung.</p>
+      <p>Mit der Agenda 2030 soll der Sozialstaat überall gekürzt werden: Krankenversicherung, Gesundheitsversorgung, Kinder- und Jugendhilfe, Rente, Arbeitsrecht. Kein Bereich bleibt verschont.</p>
+      <p>Wer den Sozialstaat abbaut, schafft Unsicherheit. Auf diesem Boden wächst die AfD, und ihre Antwort auf den Sozialabbau ist Spaltung.</p>
     </div>
     <h2 class="head" id="es-reicht">ES REICHT!</h2>
     <div class="box">
-      <p>In vielen Städten sind wir schon mit Tausenden gegen Sozialabbau auf die Straße gegangen. Dieser Widerstand wächst.</p>
-      <p><span class="hl">Aber Protest allein reicht nicht.</span> Wir müssen raus aus der Bubble, rein in Kieze und Betriebe. Die Beschäftigten haben den entscheidenden Hebel: Mit Streiks können sie ganze Bereiche lahmlegen.</p>
+      <p>Gewerkschaften, Linkspartei und lokale Bündnisse gehen schon bundesweit gegen die Kürzungen auf die Straße. Dieser Widerstand wächst.</p>
+      <p><span class="hl">Aber Protest allein reicht nicht.</span> Gewinnen können wir nur, wenn hinter dem Protest auf der Straße die Streikmacht der Beschäftigten steht.</p>
     </div>
   </div>
 </section>
@@ -279,12 +279,12 @@ def p_worum(base=''):
   <div class="wrap">
     <div class="head">
       <div><span class="tag hot">Unser Plan</span><h2 style="margin-top:14px">STREIKS mit Protest verbinden.</h2></div>
-      <p>Gute Daseinsvorsorge und faire Arbeitsbedingungen gehen uns alle an. Unter dem Motto #WirStehenZusammen bauen wir eine Protestkaskade auf, die in die Tarifrunden mündet.</p>
+      <p>Der Tarifvertrag für den öffentlichen Dienst (TVöD) läuft am 1. April 2027 aus. Am Verhandlungstisch sitzt die Bundesregierung selbst, vertreten durch Innenminister Dobrindt. Ob sie mit der Agenda 2030 durchkommt, entscheidet sich in dieser Tarifrunde.</p>
     </div>
     <div class="steps">
-      <article class="step"><span class="when">Herbst 2026</span><h3>Protestkaskade</h3><p>Demos und Aktionen in vielen Städten, eine nach der anderen. {PH("Termine folgen")}</p></article>
-      <article class="step"><span class="when">Laufend</span><h3>Tarifrunde Charité</h3><p>Kolleg*innen kämpfen dort für bessere Löhne <strong>und</strong> gegen Kürzungen im Gesundheitswesen. Der Ausgang prägt die Krankenhäuser bundesweit.</p></article>
-      <article class="step"><span class="when">2027</span><h3>Tarifrunde öffentlicher Dienst</h3><p><strong>2,5 Millionen Beschäftigte.</strong> Wenn wir ihre Streiks mit Protest gegen Sozialabbau verbinden, entsteht richtig Druck.</p></article>
+      <article class="step"><span class="when">Jetzt</span><h3>Gruppen aufbauen</h3><p>In vielen Städten entstehen Wir-stehen-zusammen-Gruppen: Kolleg*innen aus verschiedenen Betrieben, Leute aus der Stadtgesellschaft und Initiativen.</p></article>
+      <article class="step"><span class="when">Bis April 2027</span><h3>Stark werden im Betrieb</h3><p>Mehr Kolleg*innen organisieren, die Tarifrunde in den Betrieben politisch machen und gemeinsam eine Forderung zur Verteidigung des Sozialstaats aufstellen.</p></article>
+      <article class="step"><span class="when">April und Mai 2027</span><h3>Streik und Protest zusammen</h3><p><strong>2,6 Millionen Beschäftigte</strong> in Verwaltung, Nahverkehr, Stadtreinigung, Kitas und Krankenhäusern können streiken. Wir tragen ihre Forderung mit einer breiten Bewegung auf die Straße.</p></article>
     </div>
   </div>
 </section>
@@ -321,15 +321,15 @@ def meet_html(base):
 
 
 def p_mitmachen(base=''):
-    return f'''{page_head("", "Dafür braucht es DICH!", "Ein breites Bündnis aus Gewerkschaften, Linkspartei und zivilgesellschaftlichen Initiativen entsteht nicht von allein. Pack mit an.")}
+    return f'''{page_head("", "Dafür braucht es DICH!", "Eine breite Bewegung entsteht nicht von allein. Wir brauchen Kolleg*innen aus den Betrieben und Leute aus der Stadt, die mit anpacken. Bist du dabei?")}
 
 <section class="you" style="background:var(--bg)">
   <div class="wrap">
     <h2 class="sr-only">So machst du mit</h2>
     <div class="ways" style="margin-top:0">
-      <div class="way"><span class="kicker">Im Betrieb</span><h3>Mit Kolleg*innen reden</h3><p>Im Krankenhaus, in der Stadtreinigung, in der Kita: Gespräche sind der erste Schritt zum Streik.</p></div>
+      <div class="way"><span class="kicker">Im Betrieb</span><h3>Tarifrunde politisch machen</h3><p>Im Krankenhaus, in der Stadtreinigung, in der Kita: mit Kolleg*innen reden, mehr werden und den Sozialabbau zum Thema der Tarifrunde machen.</p></div>
       <div class="way"><span class="kicker">Im Kiez</span><h3>Nachbarschaft mobilisieren</h3><p>Flyer verteilen, Infostände machen, Leute zu den Aktionen holen. <a href="{base}material.html">Material gibt's hier.</a></p></div>
-      <div class="way"><span class="kicker">In der Stadt</span><h3>Bündnis aufbauen</h3><p>Gewerkschaften, Initiativen und Vereine vor Ort an einen Tisch holen.</p></div>
+      <div class="way"><span class="kicker">In der Stadt</span><h3>Bündnis aufbauen</h3><p>Gewerkschaften, Initiativen und Vereine vor Ort an einen Tisch holen, damit die Streiks Rückhalt in der ganzen Stadt haben.</p></div>
     </div>
     {meet_html(base)}
   </div>
