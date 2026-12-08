@@ -58,7 +58,7 @@ a{color:inherit}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--navy);color:#fff;box-shadow:0 2px 0 var(--berry)}
 .top .wrap{display:flex;align-items:center;gap:12px;padding-block:8px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:800;font-size:19px;white-space:nowrap}
-.brand img{width:44px;height:44px;display:block}
+.brand img{width:46px;height:46px;display:block;border-radius:50%;background:#fff;padding:2px}
 .top nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .top .btn{font-size:15px;padding:10px 14px 8px}
 @media (max-width:680px){.brand span{display:none}.top .hide-sm{display:none}}
