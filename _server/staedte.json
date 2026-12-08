@@ -6,5 +6,49 @@
  {
   "id": "magdeburg",
   "n": "Magdeburg"
+ },
+ {
+  "id": "berlin",
+  "n": "Berlin"
+ },
+ {
+  "id": "leipzig",
+  "n": "Leipzig"
+ },
+ {
+  "id": "koeln",
+  "n": "Köln"
+ },
+ {
+  "id": "frankfurt",
+  "n": "Frankfurt a.M."
+ },
+ {
+  "id": "stuttgart",
+  "n": "Stuttgart"
+ },
+ {
+  "id": "bremen",
+  "n": "Bremen"
+ },
+ {
+  "id": "freiburg",
+  "n": "Freiburg"
+ },
+ {
+  "id": "goettingen",
+  "n": "Göttingen"
+ },
+ {
+  "id": "lueneburg",
+  "n": "Lüneburg"
+ },
+ {
+  "id": "mannheim",
+  "n": "Mannheim"
+ },
+ {
+  "id": "jena",
+  "n": "Jena"
  }
 ]

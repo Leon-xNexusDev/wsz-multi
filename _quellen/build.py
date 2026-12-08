@@ -25,7 +25,8 @@ TELEGRAM_URL = ''   # Link zum bundesweiten Kanal, z. B. 'https://t.me/...'; lee
 API_URL = ''
 
 # Städte, in denen es die Gruppe wirklich gibt. Nur diese erscheinen öffentlich.
-ECHT = {'dresden', 'magdeburg'}
+ECHT = {'berlin', 'dresden', 'frankfurt', 'freiburg', 'leipzig', 'lueneburg', 'magdeburg',
+        'mannheim', 'jena', 'goettingen', 'koeln', 'stuttgart', 'bremen'}
 
 sys.path.insert(0, ROOT)
 from og import make_og
@@ -41,7 +42,7 @@ CITIES = [
     dict(id='leipzig', n='Leipzig', lon=12.37, lat=51.34, tp='Treffpunkt folgt', c=1530, side='r'),
     dict(id='koeln', n='Köln', lon=6.96, lat=50.94, tp='Treffpunkt folgt', c=1495, side='r'),
     dict(id='muenchen', n='München', lon=11.58, lat=48.14, tp='Treffpunkt folgt', c=1380, side='r'),
-    dict(id='frankfurt', n='Frankfurt', lon=8.68, lat=50.11, tp='Treffpunkt folgt', c=990, side='r'),
+    dict(id='frankfurt', n='Frankfurt a.M.', lon=8.68, lat=50.11, tp='Treffpunkt folgt', c=990, side='r'),
     dict(id='stuttgart', n='Stuttgart', lon=9.18, lat=48.78, tp='Treffpunkt folgt', c=760, side='r'),
     dict(id='hannover', n='Hannover', lon=9.73, lat=52.37, tp='Treffpunkt folgt', c=705, side='r'),
     dict(id='bremen', n='Bremen', lon=8.80, lat=53.08, tp='Treffpunkt folgt', c=540, side='l'),
@@ -54,6 +55,9 @@ CITIES = [
     dict(id='mainz', n='Mainz', lon=8.27, lat=50.00, tp='Treffpunkt folgt', c=250, side='l'),
     dict(id='freiburg', n='Freiburg', lon=7.85, lat=47.99, tp='Treffpunkt folgt', c=420, side='r'),
     dict(id='goettingen', n='Göttingen', lon=9.93, lat=51.54, tp='Treffpunkt folgt', c=230, side='r'),
+    dict(id='lueneburg', n='Lüneburg', lon=10.41, lat=53.25, tp='Treffpunkt folgt', c=210, side='r'),
+    dict(id='mannheim', n='Mannheim', lon=8.47, lat=49.49, tp='Treffpunkt folgt', c=310, side='r'),
+    dict(id='jena', n='Jena', lon=11.59, lat=50.93, tp='Treffpunkt folgt', c=290, side='b'),
 ]
 for _c in CITIES:
     _c['echt'] = _c['id'] in ECHT
@@ -185,7 +189,7 @@ def shell(title, body, base='', active='', desc='', artifact_main=False, path='i
 
 def p_index(base=''):
     body = f'''<section class="hero">
-  <div class="photo" style="background-image:url('{base}img/demo-blockade.jpg')">
+  <div class="photo" style="background-image:url('{base}img/demo-es-reicht.jpg');background-position:center 62%">
     <div class="bgslot" data-vimeo-bg="909677587" aria-hidden="true"></div>
     <a class="vid-cta" href="{base}worum-es-geht.html#teaser">{PLAY}Teaser mit Ton</a>
     {PH("Übergangs-Video", True).replace('class="ph dark"', 'class="ph dark vid-ph"')}
@@ -573,7 +577,7 @@ def build_one(dest, draft):
         os.makedirs(os.path.join(REPO, '_server'), exist_ok=True)
         with open(os.path.join(REPO, '_server', 'staedte.json'), 'w') as f:
             json.dump([{'id': c['id'], 'n': c['n']} for c in CUR], f, ensure_ascii=False, indent=1)
-    imgs = {'logo.webp': 'logo.webp', 'apple-touch-icon.png': 'apple-touch-icon.png', 'demo-blockade.jpg': 'crowd2.jpg', 'demo-verdi.jpg': 'crowd1.jpg'}
+    imgs = {'logo.webp': 'logo.webp', 'apple-touch-icon.png': 'apple-touch-icon.png', 'demo-blockade.jpg': 'crowd2.jpg', 'demo-verdi.jpg': 'crowd1.jpg', 'demo-es-reicht.jpg': 'demo-es-reicht.jpg'}
     pages = [
         ('index.html', 'Wir stehen zusammen', 'index.html', p_index, 'Bundesweite Kampagne: Streiks mit Protest gegen Sozialabbau verbinden. Gib dein Protestversprechen ab.'),
         ('worum-es-geht.html', 'Worum es geht · Wir stehen zusammen', 'worum-es-geht.html', p_worum, 'Warum wir uns organisieren und wie wir Druck gegen Sozialabbau aufbauen.'),

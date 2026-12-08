@@ -29,7 +29,7 @@ const tokenFor = mail => { const m = [...log.matchAll(/an (\S+)\n[\s\S]*?bestaet
         const r = await post(Object.assign({}, ok, { [k]: v }), '9.9.9.' + k.length); assert.equal(r.status, 400); assert.equal((await r.json()).feld, feld);
       }
     });
-    await t('Unbekannte Stadt abgelehnt', async () => { assert.equal((await post(Object.assign({}, ok, { stadt: 'berlin' }), '8.8.8.8')).status, 400); });
+    await t('Unbekannte Stadt abgelehnt', async () => { assert.equal((await post(Object.assign({}, ok, { stadt: 'atlantis' }), '8.8.8.8')).status, 400); });
     await t('Honigtopf: Bot bekommt ok, nichts gespeichert', async () => {
       const r = await post(Object.assign({}, ok, { email: 'bot@x.org', website: 'http://spam' }), '7.7.7.7'); assert.equal(r.status, 200);
       assert.ok(!log.includes('an bot@x.org'));
