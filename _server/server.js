@@ -5,7 +5,9 @@
  * Endpunkte (hinter dem Webserver unter /api/ erreichbar):
  *   POST /api/versprechen      Zusage annehmen, Bestätigungsmail senden
  *   GET  /api/bestaetigen?t=…  Link aus der Mail: Zusage bestätigen, weiter zur Stadtseite
- *   GET  /api/abmelden?t=…     Link aus der Mail: Daten löschen
+ *   POST /api/loeschen         Löschlink per Mail anfordern (Antwort immer gleich, verrät nicht, ob die Adresse eingetragen ist)
+ *   GET  /api/abmelden?t=…     Link aus der Mail: fragt nach, ob gelöscht werden soll
+ *   POST /api/abmelden?t=…     löscht die Angaben (erst nach Klick, damit Mail-Scanner nichts löschen)
  *   GET  /api/zahlen           bestätigte Zusagen pro Stadt (öffentlich, ohne Namen)
  *   GET  /api/export.csv       bestätigte Zusagen fürs Orga-Team (Header: Authorization: Bearer ADMIN_KEY)
  *
@@ -34,7 +36,7 @@ const MAIL = {
   user: env('SMTP_USER', ''), pass: env('SMTP_PASS', ''), from: env('MAIL_FROM', 'Wir stehen zusammen <kontakt@wirstehenzusammen.org>'),
 };
 
-const ROLLEN = ['Unterstützer*in', 'Im öffentlichen Dienst beschäftigt', 'Studi'];
+const ROLLEN = ['Unterstützende', 'Im öffentlichen Dienst beschäftigt', 'Studierende'];
 
 // Städte kommen aus dem Build (nur echte Städte, siehe _quellen/build.py → ECHT)
 const CITIES = JSON.parse(fs.readFileSync(path.join(__dirname, 'staedte.json'), 'utf8'));
@@ -116,6 +118,23 @@ ${SITE_URL}`;
   await t.sendMail({ from: MAIL.from, to: v.email, subject: `Bitte bestätigen: dein Protestversprechen für ${stadt}`, text });
 }
 
+async function sendDelete(v) {
+  const off = `${API_URL()}abmelden?t=${v.token}`;
+  const text = `Hallo ${v.name},
+
+du willst dein Protestversprechen für ${CITY[v.stadt] || v.stadt} löschen. Mit diesem Link löschst du deine Angaben:
+
+${off}
+
+Wenn du das nicht warst, ignorier diese Mail einfach. Dann bleibt alles, wie es ist.
+
+#WirStehenZusammen
+${SITE_URL}`;
+  const t = mailer();
+  if (!t) { console.log(`[Mail-Testmodus] an ${v.email}\n${text}\n`); return; }
+  await t.sendMail({ from: MAIL.from, to: v.email, subject: 'Dein Protestversprechen löschen', text });
+}
+
 // ---------- Hilfen ----------
 const hits = new Map();   // gehashte IP -> [Zeitpunkte]
 function limited(ip) {
@@ -181,7 +200,7 @@ async function handle(req, res) {
     if (!CITY[v.stadt]) return send(res, 400, { fehler: 'Diese Stadt gibt es bei uns noch nicht.' });
     if (!v.name) return send(res, 400, { fehler: 'Bitte gib deinen Namen ein.', feld: 'name' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) return send(res, 400, { fehler: 'Bitte gib eine gültige E-Mail-Adresse ein.', feld: 'mail' });
-    if (!ROLLEN.includes(v.rolle)) return send(res, 400, { fehler: 'Bitte wähl aus, ob du Unterstützer*in, im öffentlichen Dienst beschäftigt oder Studi bist.', feld: 'rolle' });
+    if (!ROLLEN.includes(v.rolle)) return send(res, 400, { fehler: 'Bitte wähl aus, was auf dich zutrifft.', feld: 'rolle' });
     if (v.rolle !== ROLLEN[1]) v.betrieb = '';
     if (b.einwilligung !== true) return send(res, 400, { fehler: 'Bitte bestätige die Einwilligung.', feld: 'ok' });
 
@@ -213,9 +232,30 @@ async function handle(req, res) {
     return send(res, 302, '', { Location: `${SITE_URL}staedte/${v.stadt}.html?bestaetigt=1` });
   }
 
-  if (req.method === 'GET' && p === '/abmelden') {
+  if (req.method === 'POST' && p === '/loeschen') {
+    if (limited(clientIp(req))) return send(res, 429, { fehler: 'Zu viele Versuche. Bitte versuch es in einer Stunde nochmal.' });
+    let b; try { b = await readJson(req); } catch { return send(res, 400, { fehler: 'Ungültige Anfrage.' }); }
+    if (clean(b.website, 200)) return send(res, 200, { status: 'gesendet' });
+    const email = clean(b.email, 160).toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return send(res, 400, { fehler: 'Bitte gib eine gültige E-Mail-Adresse ein.', feld: 'mail' });
+    const v = one('SELECT * FROM versprechen WHERE email = ?', [email]);
+    if (v) {
+      try { await sendDelete(v); } catch (e) {
+        console.error('Mail fehlgeschlagen:', e.message);
+        return send(res, 502, { fehler: 'Die Mail konnte nicht verschickt werden. Bitte versuch es später nochmal.' });
+      }
+    }
+    return send(res, 200, { status: 'gesendet' });   // gleiche Antwort, ob eingetragen oder nicht
+  }
+
+  if (p === '/abmelden' && (req.method === 'GET' || req.method === 'POST')) {
     const t = clean(url.searchParams.get('t'), 64);
-    const v = t && one('SELECT id FROM versprechen WHERE token = ?', [t]);
+    const v = /^[0-9a-f]{48}$/.test(t) && one('SELECT id, stadt FROM versprechen WHERE token = ?', [t]);
+    if (req.method === 'GET') {
+      if (!v) return send(res, 200, page('Schon gelöscht', 'Zu diesem Link gibt es keine Angaben mehr. Entweder sind sie schon gelöscht oder der Link ist veraltet.'));
+      return send(res, 200, page('Versprechen löschen?', `Dein Protestversprechen für ${CITY[v.stadt] || v.stadt} und deine Angaben werden komplett gelöscht.</p>
+<form method="post" action="${API_URL()}abmelden?t=${t}"><button type="submit" style="font:inherit;font-weight:700;padding:12px 18px;border:0;background:#dd237d;color:#fff;cursor:pointer">Ja, löschen</button></form><p>`));
+    }
     if (v) { run('DELETE FROM versprechen WHERE id = ?', [v.id]); zahlenCache.t = 0; }
     return send(res, 200, page('Gelöscht', 'Deine Angaben sind gelöscht. Wir schreiben dir nicht mehr.'));
   }

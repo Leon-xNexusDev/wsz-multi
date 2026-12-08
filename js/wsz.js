@@ -47,11 +47,52 @@
     }).catch(function(){});
   }
   function pendingHTML(c){
-    return '<div class="done"><span class="badge">Fast geschafft</span><p>Wir haben dir eine Mail geschickt. Erst wenn du den Link darin anklickst, zählt dein Versprechen für '+c.n+'.</p><p class="small">Keine Mail da? Schau im Spam-Ordner nach.</p></div>';
+    return '<div class="done"><span class="badge">Fast geschafft</span><p>Wir haben dir eine Mail geschickt. Erst wenn du den Link darin anklickst, zählt dein Versprechen für '+c.n+'.</p><p class="small">Keine Mail da? Schau im Spam-Ordner nach. Doch nicht dabei? Dann klick den Link nicht an, unbestätigte Angaben löschen wir nach 48 Stunden. <button type="button" class="pf-cancel" data-unpend="'+c.id+'">Zurücksetzen</button></p></div>';
   }
 
+  /* ---------- Versprechen löschen ---------- */
+  var delAsk=null, gone={};
+  function goneHTML(c){
+    if(gone[c.id]==='mail')return '<span class="note" role="status">Wir haben dir einen Link zum Löschen geschickt. Sobald du ihn anklickst, sind deine Angaben weg.</span>';
+    if(gone[c.id]==='demo')return '<span class="note" role="status">Dein Versprechen für '+c.n+' ist gelöscht.</span>';
+    return '';
+  }
+  function delHTML(c){
+    if(delAsk!==c.id)return '<p class="del-row"><button type="button" class="pf-cancel" data-del="'+c.id+'">Versprechen löschen</button></p>';
+    return '<form class="pform delform" data-delform="'+c.id+'" novalidate>'+
+      '<p class="pf-title">Versprechen löschen</p>'+
+      '<p class="small">Gib die E-Mail-Adresse ein, mit der du zugesagt hast. Wir schicken dir einen Link, mit dem du deine Angaben löschst.</p>'+
+      '<label class="pf"><span>E-Mail</span><input id="pf-delmail-'+c.id+'" name="email" type="email" autocomplete="email" spellcheck="false" autocapitalize="off" required></label>'+
+      '<div class="hp" aria-hidden="true"><label>Webseite <input id="pf-delweb-'+c.id+'" name="website" tabindex="-1" autocomplete="off"></label></div>'+
+      '<div class="pf-acts"><button type="submit" class="pf-send">Link zum Löschen schicken</button><button type="button" class="pf-cancel" data-delcancel="1">Abbrechen</button></div>'+
+      '<span class="note" id="pf-delnote-'+c.id+'" role="status" hidden></span>'+
+    '</form>';
+  }
+  function forget(id,how){
+    if(how==='demo'&&byId[id])byId[id].c=Math.max(0,byId[id].c-1);
+    mine=null; ls(KEY,null); delete thanks[id]; delAsk=null; gone={}; gone[id]=how; rerender();
+  }
+  document.addEventListener('click',function(e){
+    var d=e.target.closest&&e.target.closest('[data-del]');
+    if(d){var id=d.getAttribute('data-del');
+      if(!API){forget(id,'demo');return}
+      delAsk=id; rerender(); var m=document.getElementById('pf-delmail-'+id); if(m)m.focus(); return}
+    if(e.target.closest&&e.target.closest('[data-delcancel]')){delAsk=null;rerender();return}
+    var u=e.target.closest&&e.target.closest('[data-unpend]');
+    if(u){pending=null;ls(PKEY,null);rerender()}
+  });
+  document.addEventListener('submit',function(e){
+    var f=e.target.closest&&e.target.closest('[data-delform]'); if(!f)return; e.preventDefault();
+    var id=f.getAttribute('data-delform'), m=document.getElementById('pf-delmail-'+id), note=document.getElementById('pf-delnote-'+id), mail=m.value.trim();
+    if(!/^\S+@\S+\.\S+$/.test(mail)){note.hidden=false;note.textContent='Bitte gib eine gültige E-Mail-Adresse ein.';m.setAttribute('aria-invalid','true');m.setAttribute('aria-describedby',note.id);m.focus();return}
+    var btn=f.querySelector('.pf-send'),label=btn.textContent; btn.disabled=true; btn.textContent='Wird gesendet…';
+    fetch(API+'loeschen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:mail,website:document.getElementById('pf-delweb-'+id).value})})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw j;return j})},function(){throw {fehler:'Keine Verbindung. Bitte prüf dein Internet und versuch es nochmal.'}})
+      .then(function(){forget(id,'mail')},function(err){btn.disabled=false;btn.textContent=label;note.hidden=false;note.textContent=(err&&err.fehler)||'Das hat nicht geklappt. Bitte versuch es nochmal.'});
+  });
+
   /* ---------- Formular ---------- */
-  var ROLLEN=['Unterstützer*in','Im öffentlichen Dienst beschäftigt','Studi'], OED=ROLLEN[1];
+  var ROLLEN=['Unterstützende','Im öffentlichen Dienst beschäftigt','Studierende'], OED=ROLLEN[1];
   function formHTML(c,opts){
     opts=opts||{};
     if(!API&&!DRAFT)return '<div class="soon"><p class="pf-title">Zusagen sind bald möglich.</p><p>Wir schalten das Protestversprechen in Kürze frei. Bis dahin kannst du die Seite schon an Kolleg*innen schicken.</p></div>';
@@ -78,7 +119,7 @@
     var f=e.target.closest&&e.target.closest('[data-pform]'); if(!f)return; e.preventDefault();
     var id=f.getAttribute('data-pform'), c=byId[id], g=function(k){return document.getElementById('pf-'+k+'-'+id)};
     var note=g('note'), name=g('name').value.trim(), mail=g('mail').value.trim(), tv=g('rolle').value, ok=g('ok').checked;
-    var err=!name?'Bitte gib deinen Namen ein.':!/^\S+@\S+\.\S+$/.test(mail)?'Bitte gib eine gültige E-Mail-Adresse ein.':!tv?'Bitte wähl aus, ob du Unterstützer*in, im öffentlichen Dienst beschäftigt oder Studi bist.':!ok?'Bitte bestätige die Einwilligung.':'';
+    var err=!name?'Bitte gib deinen Namen ein.':!/^\S+@\S+\.\S+$/.test(mail)?'Bitte gib eine gültige E-Mail-Adresse ein.':!tv?'Bitte wähl aus, was auf dich zutrifft.':!ok?'Bitte bestätige die Einwilligung.':'';
     var bad=!name?g('name'):!/^\S+@\S+\.\S+$/.test(mail)?g('mail'):!tv?g('rolle'):!ok?g('ok'):null;
     ['name','mail','rolle','ok'].forEach(function(k){g(k).removeAttribute('aria-invalid')});
     if(err){note.hidden=false;note.textContent=err;bad.setAttribute('aria-invalid','true');bad.setAttribute('aria-describedby',note.id);bad.focus();return}
@@ -90,7 +131,7 @@
       } else {
         pending={id:id,t:Date.now()}; ls(PKEY,JSON.stringify(pending));
       }
-      openForm=null; rerender();
+      openForm=null; gone={}; rerender();
     },function(err){
       btn.disabled=false; btn.textContent=label;
       note.hidden=false; note.textContent=(err&&err.fehler)||'Das hat nicht geklappt. Bitte versuch es nochmal.';
@@ -179,7 +220,8 @@
         else if(pending&&pending.id===c.id&&!isMine){h+=pendingHTML(c)}
         else{
           if(isMine&&thanks[c.id])h+='<span class="note">Danke, '+esc(thanks[c.id])+'. Du bist für '+c.n+' eingetragen. Wir schreiben dir, wenn es losgeht.</span>';
-          if(isMine)h+=shareHTML(c,true,'Schick es an deine Kolleg*innen:');
+          if(isMine)h+=shareHTML(c,true,'Schick es an deine Kolleg*innen:')+delHTML(c);
+          else h+=goneHTML(c);
           if(c.aktion)h+='<span class="meta">Nächste Aktion: '+esc(c.aktion)+'</span>';
           h+=
              '<a class="to-city" href="'+cityUrl(c.id)+'">Stadtseite '+c.n+'</a>';
@@ -234,8 +276,8 @@
       if(mine===cid){
         cp.innerHTML='<div class="done"><span class="badge">Du bist dabei ✓</span>'+
           (thanks[cid]===''?'<p>Bestätigt. Dein Versprechen für '+cc.n+' zählt jetzt. Wir schreiben dir, wenn es losgeht.</p>':thanks[cid]?'<p>Danke, '+esc(thanks[cid])+'. Du bist für '+cc.n+' eingetragen. Wir schreiben dir, wenn es losgeht.</p>':'<p>Du hast für '+cc.n+' zugesagt. Wir melden uns per E-Mail, sobald es losgeht.</p>')+
-          shareHTML(cc,true,'Schick es an deine Kolleg*innen:')+'</div>';
-      } else cp.innerHTML=formHTML(cc,{noTitle:true});
+          shareHTML(cc,true,'Schick es an deine Kolleg*innen:')+delHTML(cc)+'</div>';
+      } else cp.innerHTML=goneHTML(cc)+formHTML(cc,{noTitle:true});
     };
     renderers.push(renderCity); renderCity();
   }

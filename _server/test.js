@@ -63,9 +63,23 @@ const tokenFor = mail => { const m = [...log.matchAll(/an (\S+)\n[\s\S]*?bestaet
       const csv = await (await fetch(BASE + 'export.csv', { headers: { Authorization: 'Bearer ' + KEY } })).text();
       assert.ok(csv.includes(`"'=HYPERLINK(""x"")"`));
     });
+    await t('Löschlink anfordern: gleiche Antwort, Mail nur an Eingetragene', async () => {
+      const vorher = log.length;
+      const a = await fetch(BASE + 'loeschen', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '4.4.4.4' }, body: JSON.stringify({ email: 'niemand@x.org' }) });
+      const b = await fetch(BASE + 'loeschen', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '4.4.4.4' }, body: JSON.stringify({ email: 'Alex@Example.org' }) });
+      assert.equal(a.status, 200); assert.equal(b.status, 200); assert.deepEqual(await a.json(), await b.json());
+      const neu = log.slice(vorher); assert.ok(!neu.includes('an niemand@x.org')); assert.ok(/an alex@example\.org[\s\S]*löschen[\s\S]*abmelden\?t=/.test(neu));
+    });
+    await t('Link öffnen löscht noch nicht, erst der Klick', async () => {
+      const tok = tokenFor('alex@example.org');
+      const g = await fetch(BASE + 'abmelden?t=' + tok); assert.equal(g.status, 200); assert.ok((await g.text()).includes('Ja, löschen'));
+      await new Promise(r => setTimeout(r, 50));
+      const csv = await (await fetch(BASE + 'export.csv', { headers: { Authorization: 'Bearer ' + KEY } })).text();
+      assert.ok(csv.includes('alex@example.org'), 'nach GET noch da');
+    });
     await t('Abmelden löscht', async () => {
       await new Promise(r => setTimeout(r, 20));
-      const r = await fetch(BASE + 'abmelden?t=' + tokenFor('alex@example.org')); assert.equal(r.status, 200);
+      const r = await fetch(BASE + 'abmelden?t=' + tokenFor('alex@example.org'), { method: 'POST' }); assert.equal(r.status, 200);
       await new Promise(r => setTimeout(r, 50));
       assert.equal((await (await fetch(BASE + 'zahlen')).json()).staedte.dresden, 1);   // f@x.org bleibt
       const csv = await (await fetch(BASE + 'export.csv', { headers: { Authorization: 'Bearer ' + KEY } })).text();

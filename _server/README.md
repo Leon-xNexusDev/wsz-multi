@@ -4,7 +4,7 @@ Kleiner Node-Server ohne Framework. Speichert Zusagen in einer SQLite-Datei (sql
 
 - Eine Zusage zählt erst, wenn der Link in der Bestätigungsmail angeklickt wurde (Double-Opt-in).
 - Unbestätigte Zusagen werden nach 48 Stunden gelöscht.
-- Jede Mail enthält einen Link, mit dem man seine Daten sofort löscht.
+- Jede Mail enthält einen Link zum Löschen. Auf der Seite kann man unter „Versprechen löschen“ jederzeit einen neuen Löschlink anfordern. Gelöscht wird erst nach einem Klick auf „Ja, löschen“, damit Mail-Scanner, die Links vorab öffnen, nichts löschen.
 - Eine E-Mail-Adresse = eine Zusage. Wer die Stadt wechseln will, löscht sich über den Link und trägt sich neu ein.
 - IP-Adressen werden nicht gespeichert, nur kurz und gehasht im Arbeitsspeicher für die Begrenzung (5 Versuche pro Stunde).
 - Spamschutz ohne Captcha: verstecktes Feld + Begrenzung pro IP.
@@ -17,7 +17,7 @@ Voraussetzung: Node 18 oder neuer.
 ```
 cd _server
 npm install --omit=dev
-npm test            # 12 Tests, ohne echte Mails
+npm test            # 14 Tests, ohne echte Mails
 ```
 
 Die Städte kommen aus `staedte.json`. Die Datei erzeugt `python3 _quellen/build.py` aus `ECHT` (nur echte Städte).
