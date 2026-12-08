@@ -189,7 +189,7 @@ def shell(title, body, base='', active='', desc='', artifact_main=False, path='i
 
 def p_index(base=''):
     body = f'''<section class="hero">
-  <div class="photo" style="background-image:url('{base}img/demo-es-reicht.jpg');background-position:center 62%">
+  <div class="photo" style="background-image:url('{base}img/demo-es-reicht.jpg');background-position:center 40%">
     <div class="bgslot" data-vimeo-bg="909677587" aria-hidden="true"></div>
     <a class="vid-cta" href="{base}worum-es-geht.html#teaser">{PLAY}Teaser mit Ton</a>
     {PH("Übergangs-Video", True).replace('class="ph dark"', 'class="ph dark vid-ph"')}
